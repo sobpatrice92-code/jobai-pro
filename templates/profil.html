@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}{{ t.profil }} — JobAI Pro{% endblock %}
+{% block content %}
+
+<div class="alert alert-info" style="font-size:12px">
+  {% if lang=='fr' %}ℹ️ Remplissez ce formulaire une seule fois — tous les agents utilisent automatiquement vos informations{% else %}ℹ️ Fill this form once — all agents automatically use your information{% endif %}
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+
+  <div class="card">
+    <div class="card-title">👤 {% if lang=='fr' %}Informations personnelles{% else %}Personal information{% endif %}</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>{% if lang=='fr' %}Nom complet{% else %}Full name{% endif %} *</label>
+        <input name="nom_complet" value="{{ user.nom_complet }}" required>
+      </div>
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" name="email" value="{{ user.email }}" required>
+      </div>
+      <div class="form-group">
+        <label>{% if lang=='fr' %}Téléphone{% else %}Phone{% endif %}</label>
+        <input name="telephone" value="{{ profil.telephone or '' }}" placeholder="514-xxx-xxxx">
+      </div>
+      <div class="form-group">
+        <label>{% if lang=='fr' %}Ville{% else %}City{% endif %}</label>
+        <input name="ville" value="{{ profil.ville or 'Ottawa' }}">
+      </div>
+      <div class="form-group">
+        <label>{% if lang=='fr' %}Province{% else %}Province/State{% endif %}</label>
+        <input name="province" value="{{ profil.province or 'Ontario' }}">
+      </div>
+      <div class="form-group">
+        <label>{% if lang=='fr' %}Pays{% else %}Country{% endif %}</label>
+        <input name="pays" value="{{ profil.pays or 'Canada' }}">
+      </div>
+      <div class="form-group">
+        <label>LinkedIn URL</label>
+        <input name="linkedin_url" value="{{ profil.linkedin_url or '' }}" placeholder="linkedin.com/in/...">
+      </div>
+      <div class="form-group">
+        <label>{% if lang=='fr' %}Secteur / Domaine{% else %}Sector / Field{% endif %}</label>
+        <input name="secteur" value="{{ profil.secteur or '' }}" placeholder="{% if lang=='fr' %}Ex: Construction, Génie Civil, TI...{% else %}Ex: Construction, IT, Finance...{% endif %}">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📄 {% if lang=='fr' %}Curriculum Vitae{% else %}Resume/CV{% endif %}</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>{% if lang=='fr' %}Uploader votre CV (PDF){% else %}Upload your CV (PDF){% endif %}</label>
+        <input type="file" name="cv_file" accept=".pdf">
+        {% if profil.cv_filename %}
+        <small style="color:#22c55e">✅ {% if lang=='fr' %}CV actuel{% else %}Current CV{% endif %}: {{ profil.cv_filename.split('/')[-1] }}</small>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔑 {% if lang=='fr' %}Clés API et email{% else %}API keys and email{% endif %}</div>
+    <div class="alert alert-info" style="font-size:12px;margin-bottom:16px">
+      {% if lang=='fr' %}Vos clés sont chiffrées et jamais partagées avec d'autres utilisateurs{% else %}Your keys are encrypted and never shared with other users{% endif %}
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>{% if lang=='fr' %}Clé API Anthropic (Claude) *{% else %}Anthropic API Key (Claude) *{% endif %}</label>
+        <input type="password" name="openai_key" value="{{ profil.openai_key or '' }}" placeholder="sk-ant-...">
+        <small style="color:#64748b">{% if lang=='fr' %}Obtenez votre clé sur console.anthropic.com{% else %}Get your key at console.anthropic.com{% endif %}</small>
+      </div>
+      <div class="form-group">
+        <label>Gmail {% if lang=='fr' %}(pour envoyer les emails){% else %}(for sending emails){% endif %}</label>
+        <input type="email" name="gmail_address" value="{{ profil.gmail_address or '' }}" placeholder="votre@gmail.com">
+      </div>
+      <div class="form-group">
+        <label>{% if lang=='fr' %}Mot de passe App Gmail{% else %}Gmail App password{% endif %}</label>
+        <input type="password" name="gmail_password" value="{{ profil.gmail_password or '' }}" placeholder="xxxx xxxx xxxx xxxx">
+        <small style="color:#64748b">{% if lang=='fr' %}Créez-le dans : Compte Google → Sécurité → Mots de passe des applications{% else %}Create at: Google Account → Security → App passwords{% endif %}</small>
+      </div>
+      <div class="form-group">
+        <label>{% if lang=='fr' %}Email de notification (confirmations OUI/NON){% else %}Notification email (YES/NO confirmations){% endif %}</label>
+        <input type="email" name="email_notif" value="{{ profil.email_notif or '' }}" placeholder="votre@email.com">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔍 {% if lang=='fr' %}Recherche d'emploi{% else %}Job search{% endif %}</div>
+    <div class="form-grid">
+      <div class="form-group" style="grid-column:1/-1">
+        <label>{% if lang=='fr' %}Mots-clés de recherche (séparés par virgule){% else %}Search keywords (comma-separated){% endif %}</label>
+        <textarea name="keywords">{{ profil.keywords or '' }}</textarea>
+        <small style="color:#64748b">{% if lang=='fr' %}Ex: chargé de projets, coordinateur de chantier, technicien civil{% else %}Ex: project manager, site coordinator, civil technician{% endif %}</small>
+      </div>
+      <div class="form-group">
+        <label>{% if lang=='fr' %}Ville de recherche{% else %}Search location{% endif %}</label>
+        <input name="ville_recherche" value="{{ profil.ville_recherche or 'Ottawa, ON' }}" placeholder="Ottawa, ON">
+      </div>
+      <div class="form-group">
+        <label>{% if lang=='fr' %}Score minimum pour postuler (/100){% else %}Minimum score to apply (/100){% endif %}</label>
+        <select name="seuil_score">
+          {% for s in [50, 55, 60, 65, 70, 75, 80] %}
+          <option value="{{ s }}" {{ 'selected' if profil.seuil_score == s else '' }}>{{ s }}/100</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📱 {% if lang=='fr' %}Contenu LinkedIn{% else %}LinkedIn content{% endif %}</div>
+    <div class="form-grid">
+      <div class="form-group" style="grid-column:1/-1">
+        <label>{% if lang=='fr' %}Texte de post par défaut (si génération IA échoue){% else %}Default post text (if AI generation fails){% endif %}</label>
+        <textarea name="post_text" style="min-height:100px">{{ profil.post_text or '' }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⏰ {% if lang=='fr' %}Horaires automatiques{% else %}Automatic schedules{% endif %}</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>{% if lang=='fr' %}Orchestrateur (recherche emploi){% else %}Orchestrator (job search){% endif %}</label>
+        <input type="time" name="heure_orchestrateur" value="{{ profil.heure_orchestrateur or '09:00' }}">
+      </div>
+      <div class="form-group">
+        <label>LinkedIn Post</label>
+        <input type="time" name="heure_post" value="{{ profil.heure_post or '12:00' }}">
+      </div>
+      <div class="form-group">
+        <label>Follow-up</label>
+        <input type="time" name="heure_followup" value="{{ profil.heure_followup or '10:00' }}">
+      </div>
+    </div>
+  </div>
+
+  <button type="submit" class="btn-save">💾 {{ t.sauvegarder }}</button>
+
+</form>
+{% endblock %}

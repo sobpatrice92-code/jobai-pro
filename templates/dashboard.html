@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}{{ t.dashboard }} — JobAI Pro{% endblock %}
+{% block content %}
+
+<div class="kpis">
+  <div class="kpi"><div class="val" id="kpi-offres">—</div><div class="lbl">{{ t.offres }}</div></div>
+  <div class="kpi"><div class="val" id="kpi-cand">{{ stats.total }}</div><div class="lbl">{{ t.candidat }}</div></div>
+  <div class="kpi"><div class="val" id="kpi-easy">{{ stats.easy_apply }}</div><div class="lbl">{{ t.easy }}</div></div>
+  <div class="kpi"><div class="val" id="kpi-entretiens">{{ stats.entretiens }}</div><div class="lbl">{{ t.entretiens }}</div></div>
+  <div class="kpi"><div class="val" id="kpi-actifs">0</div><div class="lbl">{{ t.actifs }}</div></div>
+</div>
+
+{% if not profil.openai_key %}
+<div class="alert alert-info">
+  ⚠️ {% if lang=='fr' %}Configurez votre profil pour activer les agents IA — <a href="/profil" style="color:#38bdf8">Mon profil →</a>{% else %}Configure your profile to enable AI agents — <a href="/profil" style="color:#38bdf8">My profile →</a>{% endif %}
+</div>
+{% endif %}
+
+<div class="card-title" style="margin-bottom:16px">⚙️ {% if lang=='fr' %}Agents IA{% else %}AI Agents{% endif %}</div>
+<div class="agents-grid">
+  {% for key, agent in agents.items() %}
+  <div class="agent-card" id="card-{{ key }}">
+    <div class="agent-header">
+      <span class="agent-icon">{{ agent.icon }}</span>
+      <div>
+        <div class="agent-name">{{ agent.nom }}</div>
+        <div class="agent-desc">{{ agent.desc[lang] }}</div>
+      </div>
+    </div>
+    <div class="status-badge status-idle" id="status-{{ key }}">⬤ {{ t.en_attente }}</div><br>
+    <button class="btn btn-blue" onclick="lancerAgent('{{ key }}')" id="btn-{{ key }}">▶ {{ t.lancer }}</button>
+    <button class="btn btn-red" onclick="stopAgent('{{ key }}')" style="display:none;margin-left:4px" id="stop-{{ key }}">■</button>
+    <button class="btn btn-gray" onclick="toggleLog('{{ key }}')" style="margin-left:4px">📋</button>
+    <div class="log-box" id="log-{{ key }}"></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="card-title">⏰ {% if lang=='fr' %}Planning automatique{% else %}Automatic schedule{% endif %}</div>
+  <div class="schedule-row"><span class="schedule-time">09:00</span><span class="schedule-days">{% if lang=='fr' %}Tous les jours{% else %}Every day{% endif %}</span><span>🤖 {% if lang=='fr' %}Orchestrateur — cherche + postule{% else %}Orchestrator — search + apply{% endif %}</span></div>
+  <div class="schedule-row"><span class="schedule-time">10:00</span><span class="schedule-days">{% if lang=='fr' %}Mercredi{% else %}Wednesday{% endif %}</span><span>📧 Follow-up</span></div>
+  <div class="schedule-row"><span class="schedule-time">12:00</span><span class="schedule-days">{% if lang=='fr' %}Lun/Mer/Ven{% else %}Mon/Wed/Fri{% endif %}</span><span>📱 LinkedIn Post</span></div>
+  <div class="schedule-row"><span class="schedule-time">18:00</span><span class="schedule-days">{% if lang=='fr' %}Tous les jours{% else %}Every day{% endif %}</span><span>🔍 Job Hunter</span></div>
+  <div class="schedule-row" style="border:none"><span class="schedule-time">08:00</span><span class="schedule-days">{% if lang=='fr' %}Dimanche{% else %}Sunday{% endif %}</span><span>📄 CV Optimizer</span></div>
+</div>
+
+<div class="card">
+  <div class="card-title">📨 {% if lang=='fr' %}Dernières candidatures{% else %}Recent applications{% endif %}</div>
+  <div id="candidatures-container">
+    <p class="empty">{% if lang=='fr' %}Chargement...{% else %}Loading...{% endif %}</p>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+const LANG = "{{ lang }}";
+const LABELS = {
+  en_attente: "{{ t.en_attente }}",
+  en_cours:   "{{ t.en_cours }}",
+  termine:    "{{ t.termine }}",
+  erreur:     "{{ t.erreur }}",
+  lancer:     "{{ t.lancer }}",
+};
+
+function lancerAgent(key) {
+  fetch('/api/lancer/' + key, {method:'POST'})
+    .then(r=>r.json())
+    .then(d=>{
+      if(!d.ok){ alert(d.msg); return; }
+      document.getElementById('status-'+key).className='status-badge status-running';
+      document.getElementById('status-'+key).innerHTML='<span class="spinner"></span>'+LABELS.en_cours;
+      document.getElementById('card-'+key).className='agent-card running';
+      document.getElementById('stop-'+key).style.display='inline-block';
+    });
+}
+
+function stopAgent(key) {
+  if(!confirm(LANG==='fr'?'Arrêter cet agent ?':'Stop this agent?')) return;
+  fetch('/api/lancer/'+key,{method:'DELETE'}).catch(()=>{});
+  document.getElementById('status-'+key).className='status-badge status-idle';
+  document.getElementById('status-'+key).innerHTML='⬤ '+LABELS.en_attente;
+  document.getElementById('card-'+key).className='agent-card';
+  document.getElementById('stop-'+key).style.display='none';
+}
+
+function toggleLog(key) {
+  const box=document.getElementById('log-'+key);
+  if(!box.style.display||box.style.display==='none'){
+    box.style.display='block';
+    fetch('/api/logs/'+key).then(r=>r.json()).then(d=>{
+      box.textContent=d.content||'Aucun log.';
+      box.scrollTop=box.scrollHeight;
+    });
+  } else { box.style.display='none'; }
+}
+
+function majStatuts() {
+  fetch('/api/statuts').then(r=>r.json()).then(d=>{
+    let actifs=0;
+    for(const[key,info] of Object.entries(d.agents)){
+      const el=document.getElementById('status-'+key);
+      const card=document.getElementById('card-'+key);
+      const stop=document.getElementById('stop-'+key);
+      if(!el) continue;
+      if(info.running){
+        el.className='status-badge status-running';
+        el.innerHTML='<span class="spinner"></span>'+LABELS.en_cours;
+        card.className='agent-card running';
+        if(stop) stop.style.display='inline-block';
+        actifs++;
+      } else if(el.innerHTML.includes('spinner')){
+        el.className='status-badge status-done';
+        el.innerHTML='✅ '+LABELS.termine;
+        card.className='agent-card';
+        if(stop) stop.style.display='none';
+        // Recharger le log
+        const box=document.getElementById('log-'+key);
+        if(box && box.style.display==='block'){
+          fetch('/api/logs/'+key).then(r=>r.json()).then(dd=>{
+            box.textContent=dd.content;
+            box.scrollTop=box.scrollHeight;
+          });
+        }
+      }
+    }
+    document.getElementById('kpi-actifs').textContent=actifs;
+    if(d.offres) document.getElementById('kpi-offres').textContent=d.offres;
+    if(d.stats){
+      document.getElementById('kpi-cand').textContent=d.stats.total;
+      document.getElementById('kpi-easy').textContent=d.stats.easy_apply;
+      document.getElementById('kpi-entretiens').textContent=d.stats.entretiens;
+    }
+  });
+
+  fetch('/api/candidatures-recentes').then(r=>r.json()).then(d=>{
+    const c=document.getElementById('candidatures-container');
+    if(!d.rows||d.rows.length===0){
+      c.innerHTML='<p class="empty">'+(LANG==='fr'?'Aucune candidature encore':'No applications yet')+'</p>';
+      return;
+    }
+    let html='<table><thead><tr><th>'+(LANG==='fr'?'Entreprise':'Company')+'</th><th>'+(LANG==='fr'?'Poste':'Position')+'</th><th>Score</th><th>Statut</th></tr></thead><tbody>';
+    for(const r of d.rows.slice(0,8)){
+      const pc=r.statut&&r.statut.includes('✅')?'pill-green':r.statut&&(r.statut.includes('⚠️')||r.statut.includes('🟡'))?'pill-yellow':r.statut&&r.statut.includes('❌')?'pill-red':'pill-blue';
+      html+=`<tr><td><strong>${r.entreprise||''}</strong></td><td>${r.poste||''}</td><td style="color:#38bdf8;font-weight:bold">${r.score||'—'}</td><td><span class="pill ${pc}">${r.statut||''}</span></td></tr>`;
+    }
+    html+='</tbody></table>';
+    c.innerHTML=html;
+  });
+}
+
+setInterval(majStatuts,10000);
+majStatuts();
+</script>
+{% endblock %}

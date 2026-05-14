@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ t.inscription }} — JobAI Pro{% endblock %}
+{% block content %}
+<div style="max-width:480px;margin:60px auto">
+  <div class="card">
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="font-size:48px">🚀</div>
+      <h2 style="color:#38bdf8;margin-top:8px">Job<span style="color:#fff">AI</span> Pro</h2>
+      <p style="color:#94a3b8;font-size:13px;margin-top:4px">{{ t.inscription }}</p>
+    </div>
+    <div class="alert alert-info" style="font-size:12px;margin-bottom:16px">
+      {% if lang=='fr' %}✅ Gratuit pour tous · Aucune carte de crédit · Vos données restent privées{% else %}✅ Free for everyone · No credit card · Your data stays private{% endif %}
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    <form method="POST">
+      <input type="hidden" name="lang" value="{{ lang }}">
+      <div class="form-group" style="margin-bottom:14px">
+        <label>{% if lang=='fr' %}Nom complet{% else %}Full name{% endif %} *</label>
+        <input type="text" name="nom_complet" required placeholder="{% if lang=='fr' %}Prénom Nom{% else %}First Last{% endif %}">
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Email *</label>
+        <input type="email" name="email" required placeholder="votre@email.com">
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>{% if lang=='fr' %}Mot de passe{% else %}Password{% endif %} *</label>
+        <input type="password" name="password" required placeholder="{% if lang=='fr' %}Minimum 6 caractères{% else %}Minimum 6 characters{% endif %}" minlength="6">
+      </div>
+      <div class="form-group" style="margin-bottom:20px">
+        <label>{% if lang=='fr' %}Langue préférée{% else %}Preferred language{% endif %}</label>
+        <select name="lang" onchange="this.form.lang.value=this.value">
+          <option value="fr" {{ 'selected' if lang=='fr' else '' }}>🇫🇷 Français</option>
+          <option value="en" {{ 'selected' if lang=='en' else '' }}>🇬🇧 English</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-green" style="width:100%;padding:12px;font-size:15px">
+        🚀 {% if lang=='fr' %}Créer mon compte gratuitement{% else %}Create my free account{% endif %}
+      </button>
+    </form>
+    <p style="text-align:center;margin-top:16px;font-size:13px;color:#64748b">
+      {% if lang=='fr' %}Déjà un compte ?{% else %}Already have an account?{% endif %}
+      <a href="/login?lang={{ lang }}" style="color:#38bdf8">{{ t.connexion }}</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

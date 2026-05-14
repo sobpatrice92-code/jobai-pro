@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ t.candidatures }} — JobAI Pro{% endblock %}
+{% block content %}
+
+<div class="kpis">
+  <div class="kpi"><div class="val">{{ stats.total }}</div><div class="lbl">{{ t.candidat }}</div></div>
+  <div class="kpi"><div class="val">{{ stats.easy_apply }}</div><div class="lbl">{{ t.easy }}</div></div>
+  <div class="kpi"><div class="val">{{ stats.entretiens }}</div><div class="lbl">{{ t.entretiens }}</div></div>
+</div>
+
+<div class="card">
+  <div class="card-title">📨 {% if lang=='fr' %}Toutes les candidatures{% else %}All applications{% endif %}</div>
+  {% if rows %}
+  <table>
+    <thead>
+      <tr>
+        <th>{% if lang=='fr' %}Date{% else %}Date{% endif %}</th>
+        <th>{% if lang=='fr' %}Entreprise{% else %}Company{% endif %}</th>
+        <th>{% if lang=='fr' %}Poste{% else %}Position{% endif %}</th>
+        <th>Score</th>
+        <th>Statut</th>
+        <th>{% if lang=='fr' %}Lien{% else %}Link{% endif %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td style="color:#64748b;font-size:11px;white-space:nowrap">{{ row.date_envoi[:10] if row.date_envoi else '' }}</td>
+        <td><strong>{{ row.entreprise or '' }}</strong></td>
+        <td>{{ row.poste or '' }}</td>
+        <td style="color:#38bdf8;font-weight:bold;text-align:center">{{ row.score or '—' }}</td>
+        <td>
+          {% set s = row.statut or '' %}
+          {% if '✅' in s %}<span class="pill pill-green">{{ s }}</span>
+          {% elif '⚠️' in s or '🟡' in s %}<span class="pill pill-yellow">{{ s }}</span>
+          {% elif '❌' in s %}<span class="pill pill-red">{{ s }}</span>
+          {% else %}<span class="pill pill-blue">{{ s }}</span>{% endif %}
+        </td>
+        <td>
+          {% if row.lien %}
+          <a href="{{ row.lien }}" target="_blank" style="color:#38bdf8;font-size:11px">{% if lang=='fr' %}Voir{% else %}View{% endif %} →</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% if lang=='fr' %}Aucune candidature encore — lancez l'Orchestrateur depuis le Dashboard{% else %}No applications yet — launch the Orchestrator from the Dashboard{% endif %}</p>
+  {% endif %}
+</div>
+{% endblock %}

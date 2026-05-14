@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t.titre }}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;background:linear-gradient(160deg,#0f172a 60%,#1e3a5f)}
+.logo{font-size:64px;margin-bottom:16px}
+h1{font-size:42px;font-weight:900;color:#fff;margin-bottom:12px;line-height:1.2}
+h1 span{color:#38bdf8}
+.slogan{font-size:18px;color:#94a3b8;margin-bottom:40px;max-width:600px;line-height:1.6}
+.btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:60px}
+.btn-primary{background:#1d4ed8;color:#fff;padding:14px 32px;border-radius:10px;text-decoration:none;font-size:16px;font-weight:bold;transition:all .2s}
+.btn-primary:hover{background:#2563eb;transform:translateY(-2px)}
+.btn-secondary{background:transparent;color:#38bdf8;padding:14px 32px;border-radius:10px;text-decoration:none;font-size:16px;font-weight:bold;border:2px solid #38bdf8;transition:all .2s}
+.btn-secondary:hover{background:#38bdf8;color:#0f172a}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;max-width:1100px;width:100%;margin-bottom:40px}
+.feature{background:#1e293b;border-radius:14px;padding:24px;border:1px solid #334155;text-align:left;transition:border-color .2s}
+.feature:hover{border-color:#38bdf8}
+.feature .icon{font-size:32px;margin-bottom:12px}
+.feature h3{font-size:16px;font-weight:bold;margin-bottom:8px;color:#fff}
+.feature p{font-size:13px;color:#94a3b8;line-height:1.5}
+.badge{display:inline-block;background:#14532d;color:#22c55e;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:bold;margin-bottom:20px}
+.lang-switch{position:absolute;top:20px;right:20px;display:flex;gap:8px}
+.lang-switch a{color:#94a3b8;text-decoration:none;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid #334155}
+.lang-switch a.active,.lang-switch a:hover{background:#334155;color:#fff}
+.stats-row{display:flex;gap:32px;flex-wrap:wrap;justify-content:center;margin-bottom:48px}
+.stat{text-align:center}
+.stat .num{font-size:36px;font-weight:900;color:#38bdf8}
+.stat .lbl{font-size:13px;color:#64748b}
+footer{color:#475569;font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="lang-switch">
+    <a href="/?lang=fr" class="{{ 'active' if lang=='fr' else '' }}">FR</a>
+    <a href="/?lang=en" class="{{ 'active' if lang=='en' else '' }}">EN</a>
+  </div>
+
+  <div class="logo">🤖</div>
+  <span class="badge">{% if lang=='fr' %}100% Gratuit · Tous secteurs{% else %}100% Free · All sectors{% endif %}</span>
+  <h1>Job<span>AI</span> Pro</h1>
+  <p class="slogan">{{ t.slogan }}</p>
+
+  <div class="stats-row">
+    <div class="stat"><div class="num">8</div><div class="lbl">{% if lang=='fr' %}Agents IA{% else %}AI Agents{% endif %}</div></div>
+    <div class="stat"><div class="num">24/7</div><div class="lbl">{% if lang=='fr' %}Automatique{% else %}Automated{% endif %}</div></div>
+    <div class="stat"><div class="num">0</div><div class="lbl">{% if lang=='fr' %}Installation{% else %}Install required{% endif %}</div></div>
+    <div class="stat"><div class="num">FR/EN</div><div class="lbl">{% if lang=='fr' %}Bilingue{% else %}Bilingual{% endif %}</div></div>
+  </div>
+
+  <div class="btns">
+    <a href="/register?lang={{ lang }}" class="btn-primary">
+      {% if lang=='fr' %}🚀 Commencer gratuitement{% else %}🚀 Start for free{% endif %}
+    </a>
+    <a href="/login?lang={{ lang }}" class="btn-secondary">
+      {% if lang=='fr' %}Se connecter{% else %}Login{% endif %}
+    </a>
+  </div>
+
+  <div class="features">
+    <div class="feature"><div class="icon">🔍</div><h3>{% if lang=='fr' %}Recherche automatique{% else %}Automatic search{% endif %}</h3><p>{% if lang=='fr' %}Trouve les offres sur LinkedIn et Indeed selon vos mots-clés et votre ville{% else %}Finds jobs on LinkedIn and Indeed based on your keywords and city{% endif %}</p></div>
+    <div class="feature"><div class="icon">🎯</div><h3>{% if lang=='fr' %}Score IA / 100{% else %}AI Score / 100{% endif %}</h3><p>{% if lang=='fr' %}Chaque offre est analysée par l'IA et scorée selon votre profil{% else %}Each job is analyzed by AI and scored against your profile{% endif %}</p></div>
+    <div class="feature"><div class="icon">📝</div><h3>{% if lang=='fr' %}Lettres personnalisées{% else %}Personalized letters{% endif %}</h3><p>{% if lang=='fr' %}Une lettre de motivation unique générée pour chaque candidature{% else %}A unique cover letter generated for each application{% endif %}</p></div>
+    <div class="feature"><div class="icon">🚀</div><h3>{% if lang=='fr' %}Candidature automatique{% else %}Automatic application{% endif %}</h3><p>{% if lang=='fr' %}Postule automatiquement après votre confirmation par email{% else %}Applies automatically after your email confirmation{% endif %}</p></div>
+    <div class="feature"><div class="icon">📱</div><h3>{% if lang=='fr' %}Posts LinkedIn IA{% else %}AI LinkedIn posts{% endif %}</h3><p>{% if lang=='fr' %}Publie des posts professionnels 3x/semaine pour booster votre visibilité{% else %}Posts professional content 3x/week to boost your visibility{% endif %}</p></div>
+    <div class="feature"><div class="icon">📧</div><h3>{% if lang=='fr' %}Relance automatique{% else %}Automatic follow-up{% endif %}</h3><p>{% if lang=='fr' %}Relance les recruteurs automatiquement après 7 jours sans réponse{% else %}Automatically follows up with recruiters after 7 days of no response{% endif %}</p></div>
+  </div>
+
+  <footer>JobAI Pro · {% if lang=='fr' %}Gratuit pour tous · Données isolées par utilisateur{% else %}Free for everyone · Data isolated per user{% endif %}</footer>
+</div>
+</body>
+</html>
